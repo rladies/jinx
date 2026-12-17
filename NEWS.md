@@ -1,5 +1,14 @@
 # jinx (development version)
 
+## Content TODOs become issues
+
+- **`todo_sync()` opens an issue for every `TODO:` or `FIXME:` marker in a
+  repository's content and closes it when the marker is removed.** Issues
+  are matched by a hidden key in the body, derived from the file path and
+  the marker text, so moving lines around does not churn them. `todo_scan()`
+  is the scanner on its own. Shipped with `reusable-todo-issues.yml`, which
+  a repo calls on push to `main`.
+
 ## Blog feeds are fetched through the worker
 
 - **Feeds behind Cloudflare bot protection are announced again.** Several

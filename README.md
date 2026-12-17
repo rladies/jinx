@@ -22,6 +22,7 @@ and start with `reusable-`:
 | `reusable-pr-review.yml`              | Calls `jinx::review_run()` to label and assign reviewers based on the rules bundled in jinx.                            |
 | `reusable-chapter-validate.yml`         | Validates the `data/chapters/*.json` files a PR touches (schema, filename, `urlname`); errors fail, warnings report.    |
 | `reusable-copilot-review.yml`         | Requests a GitHub Copilot review, guided by the grimoire review gates jinx synced into the repo's Copilot instructions. |
+| `reusable-todo-issues.yml`            | Opens an issue for every `TODO:`/`FIXME:` marker in the repo's content on push to `main`, and closes it when the marker is removed. |
 
 ### Caller requirements
 

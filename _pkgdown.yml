@@ -200,6 +200,11 @@ reference:
     contents:
       - starts_with("gh_")
 
+  - title: Content TODOs
+    desc: Issues opened and closed from TODO/FIXME markers in content
+    contents:
+      - starts_with("todo_")
+
   - title: Events
     desc: Chapter event management
     contents:
