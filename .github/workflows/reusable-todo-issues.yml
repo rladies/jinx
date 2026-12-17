@@ -1,0 +1,76 @@
+# Reusable: turns TODO/FIXME markers in a repo's content into issues
+# (jinx::todo_sync). Each marker gets one issue, keyed by a hidden id in
+# the body; when the marker leaves the content the issue is closed with a
+# comment. Meant to run on push to the default branch.
+#
+# Caller requirements:
+#   - permissions: contents: read, packages: read, issues: write
+#   - secrets: JINX_APP_ID, JINX_PRIVATE_KEY (rladies org-level)
+#   - jinx[bot] GitHub App installed on the calling repo
+#
+# See README.md ("Reusable workflows") for the full caller example.
+name: Reusable · TODO Issues
+
+on:
+  workflow_call:
+    inputs:
+      paths:
+        description: Space-separated directories to scan, relative to the repo root.
+        type: string
+        default: content
+      label:
+        description: Label put on every issue jinx opens.
+        type: string
+        default: todo
+    secrets:
+      JINX_APP_ID:
+        required: true
+      JINX_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+  issues: write
+
+jobs:
+  sync:
+    name: TODO issues
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/rladies/jinx-bot:latest
+    steps:
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.JINX_APP_ID }}
+          private-key: ${{ secrets.JINX_PRIVATE_KEY }}
+          owner: rladies
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Sync issues with the content
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          TODO_PATHS: ${{ inputs.paths }}
+          TODO_LABEL: ${{ inputs.label }}
+          # The caller's checkout is the working directory, and a repo
+          # whose .Rprofile activates renv would repoint the library
+          # path at its own (empty) project library, hiding the jinx
+          # installed in this container.
+          R_PROFILE_USER: /dev/null
+        run: |
+          Rscript -e '
+            jinx::todo_sync(
+              owner = Sys.getenv("GITHUB_REPOSITORY_OWNER"),
+              repo = basename(Sys.getenv("GITHUB_REPOSITORY")),
+              paths = strsplit(Sys.getenv("TODO_PATHS"), " +")[[1]],
+              ref = Sys.getenv("GITHUB_SHA"),
+              label = Sys.getenv("TODO_LABEL")
+            )
+          '
